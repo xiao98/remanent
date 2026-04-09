@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>le rémanent</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#050403;overflow:hidden;font-family:"Times New Roman",Times,serif}
+.rm-outer{position:fixed;inset:0;background:#050403;overflow-y:auto;overflow-x:hidden;cursor:none;scroll-snap-type:y mandatory;scrollbar-width:none}
+.rm-outer::-webkit-scrollbar{width:0;background:transparent}
+.rm-inner{position:relative;width:100%}
+.rm-section{position:relative;width:100%;height:100vh;min-height:560px;scroll-snap-align:start;overflow:hidden}
+.rm-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rm-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rm-label{position:absolute;top:24px;left:32px;font-size:12px;color:rgba(195,170,135,.55);letter-spacing:.07em;font-style:italic;pointer-events:none;z-index:3}
+.rm-age{position:absolute;bottom:24px;right:32px;font-size:12px;color:rgba(195,170,135,.45);letter-spacing:.06em;font-style:italic;pointer-events:none;z-index:3}
+.rm-cursor{position:fixed;width:6px;height:6px;border-radius:50%;background:rgba(255,220,170,.55);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s;z-index:50}
+.rm-hint{position:absolute;top:24px;right:32px;font-size:11px;color:rgba(195,170,135,.32);letter-spacing:.1em;font-style:italic;pointer-events:none;z-index:4}
+.rm-scroll{position:absolute;bottom:24px;left:32px;font-size:11px;color:rgba(195,170,135,.35);letter-spacing:.1em;font-style:italic;pointer-events:none;z-index:4}
+.rm-back{position:fixed;top:18px;left:24px;font-size:11px;color:rgba(195,170,135,.4);letter-spacing:.08em;font-style:italic;text-decoration:none;z-index:60;padding:4px 8px}
+.rm-back:hover{color:rgba(255,220,170,.7)}
+.rm-counter{position:fixed;bottom:18px;left:24px;font-size:10px;color:rgba(195,170,135,.3);letter-spacing:.08em;font-style:italic;z-index:60;pointer-events:none}
+</style>
+</head>
+<body>
+
+<a href="remanent.html" class="rm-back">← retour</a>
+<div class="rm-counter" id="rm-counter"></div>
+<div class="rm-cursor" id="rm-cursor"></div>
+
+<div class="rm-outer" id="rm-outer">
+  <div class="rm-inner" id="rm-inner">
+
+    <div class="rm-section" data-name="barre">
+      <svg class="rm-svg" viewBox="0 0 680 600" preserveAspectRatio="none"><title>la barre</title>
+        <rect width="680" height="600" fill="#0a0807"/>
+        <rect x="60" y="0" width="40" height="600" fill="#15110d"/>
+        <rect x="580" y="0" width="40" height="600" fill="#15110d"/>
+        <g id="g-vl"></g><g id="g-vr"></g>
+        <rect x="0" y="270" width="680" height="60" fill="#1f1812"/>
+        <rect x="0" y="270" width="680" height="2" fill="#080403" opacity=".7"/>
+        <rect x="0" y="328" width="680" height="2" fill="#080403" opacity=".7"/>
+        <g id="g-barre-rust"></g>
+        <g id="g-barre-marks"></g>
+      </svg>
+      <canvas class="rm-trail"></canvas>
+      <div class="rm-hint">le rémanent · cinq êtres</div>
+      <div class="rm-label">la barre · ce qui rouille</div>
+      <div class="rm-age" data-for="barre">…</div>
+      <div class="rm-scroll">↓ descendre</div>
+    </div>
+
+    <div class="rm-section" data-name="mur">
+      <svg class="rm-svg" viewBox="0 0 680 600" preserveAspectRatio="none"><title>le mur</title>
+        <rect width="680" height="600" fill="#0c0e10"/>
+        <g id="g-mur-stone"></g>
+        <g id="g-mur-graffiti"></g>
+        <g id="g-mur-moss"></g>
+      </svg>
+      <canvas class="rm-trail"></canvas>
+      <div class="rm-label">le mur · ce qui se laisse couvrir</div>
+      <div class="rm-age" data-for="mur">…</div>
+    </div>
+
+    <div class="rm-section" data-name="toile">
+      <svg class="rm-svg" viewBox="0 0 680 600" preserveAspectRatio="none"><title>la toile</title>
+        <rect width="680" height="600" fill="#060807"/>
+        <g id="g-toile-web"></g>
+        <g id="g-toile-drops"></g>
+      </svg>
+      <canvas class="rm-trail"></canvas>
+      <div class="rm-label">la toile · ce que les passants tissent</div>
+      <div class="rm-age" data-for="toile">…</div>
+    </div>
+
+    <div class="rm-section" data-name="racine">
+      <svg class="rm-svg" viewBox="0 0 680 600" preserveAspectRatio="none"><title>la racine</title>
+        <rect width="680" height="600" fill="#0a0805"/>
+        <g id="g-racine-soil"></g>
+        <g id="g-racine-branches"></g>
+        <g id="g-racine-offshoots"></g>
+      </svg>
+      <canvas class="rm-trail"></canvas>
+      <div class="rm-label">la racine · ce qui s'étend</div>
+      <div class="rm-age" data-for="racine">…</div>
+    </div>
+
+    <div class="rm-section" data-name="manque">
+      <svg class="rm-svg" viewBox="0 0 680 600" preserveAspectRatio="none"><title>le manque</title>
+        <rect width="680" height="600" fill="#000000"/>
+        <g id="g-manque-particles"></g>
+        <g id="g-manque-edge"></g>
+      </svg>
+      <canvas class="rm-trail"></canvas>
+      <div class="rm-label">le manque · ce qui n'est pas</div>
+      <div class="rm-age" data-for="manque">…</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+const KEY='remanent_v2';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S||!S.birth)S={birth:Date.now(),passants:0};
+S.barre=S.barre||{lingerMs:0,marks:[]};
+S.mur=S.mur||{lingerMs:0,columns:new Array(68).fill(0)};
+if(!S.mur.columns||S.mur.columns.length!==68)S.mur.columns=new Array(68).fill(0);
+S.toile=S.toile||{lingerMs:0,threads:0,drops:[]};
+S.racine=S.racine||{lingerMs:0,offshoots:[]};
+S.manque=S.manque||{lingerMs:0};
+S.passants=(S.passants||0)+1;
+S.toile.threads=(S.toile.threads||0)+1;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function rng32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+
+function ageWord(ms){const m=ms/60000,h=m/60,d=h/24;if(m<2)return"presque rien";if(m<60)return"quelques souffles";if(h<6)return"une lumière";if(h<24)return"un jour, peut-être deux";if(d<7)return"plusieurs pluies";if(d<30)return"beaucoup de pluies";if(d<180)return"une saison qui s'éloigne";return"un long silence";}
+function passWord(p){if(p<=1)return"un seul souffle";if(p<5)return"quelques ailes";if(p<20)return"des ailes nombreuses";if(p<100)return"un essaim";return"un vent constant";}
+
+const r1=rng32(7);
+const barreSpots=[],barrePatches=[],barreVSpots=[];
+for(let i=0;i<240;i++)barreSpots.push({x:r1()*680,y:272+r1()*56,r:.6+r1()*3.2,h:14+r1()*26,l:16+r1()*22,t:r1()});
+for(let i=0;i<46;i++)barrePatches.push({x:r1()*680,y:274+r1()*52,rx:6+r1()*20,ry:3+r1()*8,h:18+r1()*16,l:13+r1()*14,t:r1()*.75});
+for(let i=0;i<160;i++)barreVSpots.push({side:r1()<.5?'l':'r',x:r1()*38,y:r1()*600,r:.5+r1()*2.8,h:14+r1()*24,l:14+r1()*20,t:r1()});
+function barreLevel(){const m=(Date.now()-S.birth)/60000,lm=S.barre.lingerMs/60000;return Math.min(1,.28+(m+lm*8)/(60*24*7)*.72);}
+function renderBarre(){
+  const lvl=barreLevel();let h='';
+  for(const p of barrePatches){if(p.t>lvl)continue;const op=Math.min(.72,(lvl-p.t)*1.9);h+=`<ellipse cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${p.rx.toFixed(1)}" ry="${p.ry.toFixed(1)}" fill="hsl(${p.h|0},48%,${p.l|0}%)" opacity="${op.toFixed(2)}"/>`;}
+  for(const s of barreSpots){if(s.t>lvl)continue;const op=Math.min(.88,(lvl-s.t)*2.3);h+=`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="hsl(${s.h|0},58%,${s.l|0}%)" opacity="${op.toFixed(2)}"/>`;}
+  document.getElementById('g-barre-rust').innerHTML=h;
+  let hl='',hr='';
+  for(const s of barreVSpots){if(s.t>lvl)continue;const op=Math.min(.85,(lvl-s.t)*2.1);const cx=(s.side==='l'?60:582)+s.x;const f=`<circle cx="${cx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="hsl(${s.h|0},55%,${s.l|0}%)" opacity="${op.toFixed(2)}"/>`;if(s.side==='l')hl+=f;else hr+=f;}
+  document.getElementById('g-vl').innerHTML=hl;
+  document.getElementById('g-vr').innerHTML=hr;
+  let mh='';
+  for(const m of S.barre.marks){const ad=(Date.now()-m.t)/86400000;const op=Math.min(.82,.42+ad*.04);mh+=`<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${m.r.toFixed(2)}" fill="#070403" opacity="${op.toFixed(2)}"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${(m.r*1.8).toFixed(2)}" fill="none" stroke="#3a2616" stroke-width=".4" opacity="${(op*.45).toFixed(2)}"/>`;}
+  document.getElementById('g-barre-marks').innerHTML=mh;
+}
+
+const r2=rng32(23);
+const stones=[],mortar=[],graffiti=[],mossParticles=[],mossSparse=[];
+for(let i=0;i<360;i++)stones.push({x:r2()*680,y:r2()*600,rx:4+r2()*16,ry:3+r2()*11,g:32+r2()*28});
+for(let i=0;i<160;i++)mortar.push({x:r2()*680,y:r2()*600,w:1+r2()*4,h:.5+r2()*1.5,g:18+r2()*12});
+for(let i=0;i<6;i++)graffiti.push({x:60+r2()*560,y:480+r2()*100,r:8+r2()*14,o:.18+r2()*.15});
+const COLS=68,COLW=680/COLS;
+for(let i=0;i<COLS;i++)for(let j=0;j<5;j++)mossParticles.push({col:i,dx:(r2()-.5)*COLW,dy:r2()*10-5,r:.6+r2()*1.1,op:.4+r2()*.4});
+for(let i=0;i<55;i++)mossSparse.push({x:r2()*680,extra:r2()*90,r:.4+r2()*.8,op:.15+r2()*.25});
+function renderMurStatic(){
+  let h='';
+  for(const s of stones)h+=`<ellipse cx="${s.x|0}" cy="${s.y|0}" rx="${s.rx.toFixed(1)}" ry="${s.ry.toFixed(1)}" fill="rgb(${s.g|0},${(s.g-3)|0},${(s.g-8)|0})"/>`;
+  for(const m of mortar)h+=`<rect x="${m.x|0}" y="${m.y|0}" width="${m.w.toFixed(1)}" height="${m.h.toFixed(1)}" fill="rgb(${m.g|0},${m.g|0},${(m.g-2)|0})"/>`;
+  document.getElementById('g-mur-stone').innerHTML=h;
+  let g='';
+  for(const gr of graffiti)g+=`<circle cx="${gr.x|0}" cy="${gr.y|0}" r="${gr.r.toFixed(0)}" fill="hsl(50,55%,28%)" opacity="${gr.o.toFixed(2)}"/>`;
+  document.getElementById('g-mur-graffiti').innerHTML=g;
+}
+function renderMur(){
+  const eh=(Date.now()-S.birth)/3600000;
+  const base=28+eh*2.5;
+  const lb=S.mur.lingerMs/60000*.8;
+  const heights=[];
+  let path=`M0,600 L0,${(600-base-lb)|0}`;
+  for(let i=0;i<COLS;i++){
+    const noise=Math.sin(i*.7)*7+Math.sin(i*1.9)*4+Math.cos(i*.31)*5;
+    const h=base+lb+noise+S.mur.columns[i];
+    heights.push(h);
+    path+=` L${(i*COLW)|0},${(600-h)|0}`;
+  }
+  path+=` L680,${(600-heights[COLS-1])|0} L680,600 Z`;
+  let mh=`<path d="${path}" fill="#1a2812" opacity=".88"/><path d="${path}" fill="#2a3a18" opacity=".5"/>`;
+  for(const p of mossParticles){
+    const top=600-heights[p.col];
+    const x=p.col*COLW+COLW/2+p.dx;
+    const y=top+p.dy;
+    mh+=`<circle cx="${x|0}" cy="${y|0}" r="${p.r.toFixed(1)}" fill="#3d5a1e" opacity="${p.op.toFixed(2)}"/>`;
+  }
+  for(const s of mossSparse){
+    const colIdx=Math.floor(s.x/COLW);
+    const top=600-heights[colIdx];
+    mh+=`<circle cx="${s.x|0}" cy="${(top-s.extra)|0}" r="${s.r.toFixed(1)}" fill="#3d5a1e" opacity="${s.op.toFixed(2)}"/>`;
+  }
+  document.getElementById('g-mur-moss').innerHTML=mh;
+}
+
+function renderToile(){
+  const cx=340,cy=290;
+  const N=Math.min(16,S.toile.threads);
+  const sp=Math.max(0,Math.floor((S.toile.threads-16)/3));
+  let h='';
+  const angles=[];
+  for(let i=0;i<16;i++)angles.push(i*Math.PI*2/16-Math.PI/2);
+  for(let i=0;i<N;i++){
+    const a=angles[i];
+    const ex=cx+Math.cos(a)*240;
+    const ey=cy+Math.sin(a)*240;
+    h+=`<line x1="${cx}" y1="${cy}" x2="${ex|0}" y2="${ey|0}" stroke="rgba(195,210,215,.2)" stroke-width=".5"/>`;
+  }
+  for(let k=1;k<=sp;k++){
+    const r=42+k*20;
+    if(r>235)break;
+    let pts='';
+    for(let i=0;i<N;i++){
+      const a=angles[i];
+      pts+=`${(cx+Math.cos(a)*r)|0},${(cy+Math.sin(a)*r)|0} `;
+    }
+    if(N>=3)h+=`<polygon points="${pts}" fill="none" stroke="rgba(195,210,215,.16)" stroke-width=".4"/>`;
+  }
+  h+=`<circle cx="${cx}" cy="${cy}" r="2" fill="rgba(210,220,225,.35)"/>`;
+  document.getElementById('g-toile-web').innerHTML=h;
+  let dh='';
+  for(const d of S.toile.drops){
+    const ah=(Date.now()-d.t)/3600000;
+    const op=Math.max(.25,.85-ah*.04);
+    dh+=`<circle cx="${d.x|0}" cy="${d.y|0}" r="${d.r.toFixed(1)}" fill="rgba(225,235,245,${op.toFixed(2)})"/>`;
+  }
+  document.getElementById('g-toile-drops').innerHTML=dh;
+}
+
+const r3=rng32(91);
+const branches=[];
+for(let m=0;m<6;m++){
+  let angle=Math.PI/2+(m-2.5)*(Math.PI/3.5);
+  let x=340,y=70;
+  const pts=[[x,y]];
+  for(let i=0;i<38;i++){
+    angle+=(r3()-.5)*.42;
+    angle=Math.max(Math.PI*.12,Math.min(Math.PI*.88,angle));
+    x+=Math.cos(angle)*(8+r3()*8);
+    y+=Math.sin(angle)*(8+r3()*8);
+    if(y>585||x<8||x>672)break;
+    pts.push([x,y]);
+  }
+  const sub=[];
+  for(let i=10;i<pts.length-2;i+=7){
+    let sa=Math.atan2(pts[i][1]-pts[i-3][1],pts[i][0]-pts[i-3][0])+(r3()<.5?-.7:.7);
+    let cx=pts[i][0],cy=pts[i][1];
+    const sPts=[[cx,cy]];
+    for(let j=0;j<14;j++){
+      sa+=(r3()-.5)*.55;
+      cx+=Math.cos(sa)*(5+r3()*5);
+      cy+=Math.sin(sa)*(5+r3()*5);
+      if(cy>590||cx<5||cx>675)break;
+      sPts.push([cx,cy]);
+    }
+    sub.push({startIdx:i,points:sPts});
+  }
+  branches.push({points:pts,sub:sub});
+}
+function racineProgress(){const h=(Date.now()-S.birth)/3600000;const lh=S.racine.lingerMs/3600000;return Math.min(1,.18+(h+lh*5)/168);}
+const r3b=rng32(151);
+const soilSpecks=[];
+for(let i=0;i<320;i++)soilSpecks.push({x:r3b()*680,y:r3b()*600,r:.5+r3b()*1.1,g:16+r3b()*14});
+function renderSoil(){let h='';for(const s of soilSpecks)h+=`<circle cx="${s.x|0}" cy="${s.y|0}" r="${s.r.toFixed(1)}" fill="rgb(${s.g|0},${(s.g-3)|0},${(s.g-8)|0})"/>`;document.getElementById('g-racine-soil').innerHTML=h;}
+function renderRacine(){
+  const p=racineProgress();
+  let h='';
+  for(const br of branches){
+    const lim=Math.max(2,Math.floor(br.points.length*p));
+    let path=`M${br.points[0][0]} ${br.points[0][1]}`;
+    for(let i=1;i<lim;i++)path+=` L${br.points[i][0]|0} ${br.points[i][1]|0}`;
+    const w=2.8-(lim/br.points.length)*1.4;
+    h+=`<path d="${path}" fill="none" stroke="#2a1808" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#5a3a18" stroke-width="${(w*.45).toFixed(1)}" stroke-linecap="round" opacity=".55"/>`;
+    for(const sb of br.sub){
+      const sp=sb.startIdx/br.points.length;
+      if(p<sp+.04)continue;
+      const subProg=Math.min(1,(p-sp)/.4);
+      const subLim=Math.max(2,Math.floor(sb.points.length*subProg));
+      let spath=`M${sb.points[0][0]} ${sb.points[0][1]}`;
+      for(let i=1;i<subLim;i++)spath+=` L${sb.points[i][0]|0} ${sb.points[i][1]|0}`;
+      h+=`<path d="${spath}" fill="none" stroke="#1a0f04" stroke-width=".9" stroke-linecap="round"/>`;
+    }
+  }
+  document.getElementById('g-racine-branches').innerHTML=h;
+  let oh='';
+  for(const o of S.racine.offshoots)oh+=`<circle cx="${o.x|0}" cy="${o.y|0}" r="1.4" fill="#180e04"/>`;
+  document.getElementById('g-racine-offshoots').innerHTML=oh;
+}
+
+const r4=rng32(401);
+const manqueParticles=[];
+for(let i=0;i<180;i++){
+  const angle=r4()*Math.PI*2;
+  const ro=r4()*55-8;
+  const dx=1+r4()*.25,dy=.85+r4()*.2;
+  const rx=175*dx+ro,ry=125*dy+ro*.7;
+  const x=340+Math.cos(angle)*rx,y=300+Math.sin(angle)*ry;
+  const tx=-Math.sin(angle),ty=Math.cos(angle);
+  const len=4+r4()*8;
+  manqueParticles.push({x:x,y:y,x2:x+tx*len,y2:y+ty*len,o0:r4()*.25,t:r4()});
+}
+function manqueClarity(){
+  const h=(Date.now()-S.birth)/3600000;
+  const tl=(S.barre.lingerMs+S.mur.lingerMs+S.toile.lingerMs+S.racine.lingerMs+S.manque.lingerMs)/60000;
+  return Math.min(1,.2+(h+tl*4)/72*.8);
+}
+function renderManque(){
+  const c=manqueClarity();
+  let eh=`<ellipse cx="340" cy="300" rx="${(168+c*14)|0}" ry="${(120+c*8)|0}" fill="#000000"/><ellipse cx="340" cy="300" rx="${(190+c*14)|0}" ry="${(140+c*8)|0}" fill="none" stroke="rgba(18,12,8,${(c*.55).toFixed(2)})" stroke-width="${(18*c)|0}"/>`;
+  document.getElementById('g-manque-edge').innerHTML=eh;
+  let ph='';
+  for(const p of manqueParticles){
+    if(p.t>c)continue;
+    const op=Math.min(.5,p.o0+(c-p.t)*.85);
+    ph+=`<line x1="${p.x|0}" y1="${p.y|0}" x2="${p.x2|0}" y2="${p.y2|0}" stroke="rgba(180,160,130,${op.toFixed(2)})" stroke-width=".5"/>`;
+  }
+  document.getElementById('g-manque-particles').innerHTML=ph;
+}
+
+const inner=document.getElementById('rm-inner');
+const outer=document.getElementById('rm-outer');
+const cursor=document.getElementById('rm-cursor');
+const counterEl=document.getElementById('rm-counter');
+const sectionEls=Array.from(document.querySelectorAll('.rm-section'));
+const sections=sectionEls.map(el=>({el:el,canvas:el.querySelector('.rm-trail'),ctx:null,lastX:-1,lastY:-1,name:el.dataset.name}));
+
+function setupCanvases(){
+  const dpr=Math.min(1.5,window.devicePixelRatio||1);
+  for(const s of sections){
+    const r=s.el.getBoundingClientRect();
+    s.canvas.width=Math.max(1,r.width*dpr);
+    s.canvas.height=Math.max(1,r.height*dpr);
+    s.ctx=s.canvas.getContext('2d');
+    s.ctx.scale(dpr,dpr);
+  }
+}
+
+let currentSection=-1;
+let lastBarreNear=0,lastBarreMark=0;
+let lastToileDrop=0;
+let lastRacineOff=0;
+
+function onMove(e){
+  const ix=e.clientX;
+  const iy=e.clientY;
+  
+  cursor.style.left=ix+'px';
+  cursor.style.top=iy+'px';
+  cursor.style.opacity='1';
+  
+  let foundIdx=-1;
+  let sec=null;
+  let lx=0,ly=0,W=0;
+  for(let i=0;i<sections.length;i++){
+    const sr=sections[i].el.getBoundingClientRect();
+    if(iy>=sr.top&&iy<sr.bottom){
+      foundIdx=i;
+      sec=sections[i];
+      lx=ix-sr.left;
+      ly=iy-sr.top;
+      W=sr.width;
+      break;
+    }
+  }
+  if(foundIdx<0){return;}
+  
+  const sr=sec.el.getBoundingClientRect();
+  const H=sr.height;
+  const svgX=lx*680/W;
+  const svgY=ly*600/H;
+  
+  if(foundIdx===4){
+    const cxCSS=340*W/680;
+    const cyCSS=300*H/600;
+    const dx=lx-cxCSS,dy=ly-cyCSS;
+    const inside=(svgX-340)*(svgX-340)/(170*170)+(svgY-300)*(svgY-300)/(120*120)<1;
+    if(inside){
+      cursor.style.left=(ix-dx*.18)+'px';
+      cursor.style.top=(iy-dy*.18)+'px';
+    }
+  }
+  
+  if(currentSection!==foundIdx){
+    if(currentSection>=0&&currentSection<5){sections[currentSection].lastX=-1;sections[currentSection].lastY=-1;}
+    currentSection=foundIdx;
+  }
+  
+  if(sec.ctx&&sec.lastX>=0){
+    sec.ctx.strokeStyle='rgba(255,215,165,.09)';
+    sec.ctx.lineWidth=1.2;
+    sec.ctx.lineCap='round';
+    sec.ctx.beginPath();
+    sec.ctx.moveTo(sec.lastX,sec.lastY);
+    sec.ctx.lineTo(lx,ly);
+    sec.ctx.stroke();
+  }
+  sec.lastX=lx;sec.lastY=ly;
+  
+  const now=Date.now();
+  if(foundIdx===0){
+    if(svgY>262&&svgY<338){
+      if(lastBarreNear===0)lastBarreNear=now;
+      if(now-lastBarreNear>1100&&now-lastBarreMark>700){
+        S.barre.marks.push({x:svgX,y:275+Math.random()*50,r:.5+Math.random()*1.4,t:now});
+        if(S.barre.marks.length>500)S.barre.marks.shift();
+        lastBarreMark=now;lastBarreNear=now;
+        renderBarre();save();
+      }
+    }else lastBarreNear=0;
+  }else if(foundIdx===1){
+    const col=Math.max(0,Math.min(COLS-1,Math.floor(svgX/COLW)));
+    S.mur.columns[col]=Math.min(220,S.mur.columns[col]+.35);
+    if(col>0)S.mur.columns[col-1]=Math.min(220,S.mur.columns[col-1]+.15);
+    if(col<COLS-1)S.mur.columns[col+1]=Math.min(220,S.mur.columns[col+1]+.15);
+  }else if(foundIdx===2){
+    const dx=svgX-340,dy=svgY-290;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<240&&now-lastToileDrop>1400){
+      const a=Math.atan2(dy,dx);
+      const step=Math.PI*2/16;
+      const start=-Math.PI/2;
+      const k=Math.round((a-start)/step);
+      const sa=start+k*step;
+      const dd=Math.min(dist,225);
+      S.toile.drops.push({x:340+Math.cos(sa)*dd,y:290+Math.sin(sa)*dd,r:.7+Math.random()*1,t:now});
+      if(S.toile.drops.length>120)S.toile.drops.shift();
+      lastToileDrop=now;
+      renderToile();save();
+    }
+  }else if(foundIdx===3){
+    if(now-lastRacineOff>1300){
+      S.racine.offshoots.push({x:svgX,y:svgY});
+      if(S.racine.offshoots.length>90)S.racine.offshoots.shift();
+      lastRacineOff=now;
+      renderRacine();save();
+    }
+  }
+}
+
+window.addEventListener('mousemove',onMove);
+window.addEventListener('mouseleave',()=>{
+  cursor.style.opacity='0';
+  for(const s of sections){s.lastX=-1;s.lastY=-1;}
+  currentSection=-1;
+  lastBarreNear=0;
+});
+
+function fadeAll(){
+  for(const s of sections){
+    if(!s.ctx)continue;
+    const r=s.el.getBoundingClientRect();
+    s.ctx.globalCompositeOperation='destination-out';
+    s.ctx.fillStyle='rgba(0,0,0,.025)';
+    s.ctx.fillRect(0,0,r.width,r.height);
+    s.ctx.globalCompositeOperation='source-over';
+  }
+}
+
+function updateAges(){
+  const tot=Date.now()-S.birth;
+  const labels={
+    barre:ageWord(tot)+' · '+passWord(S.passants),
+    mur:ageWord(tot)+' · '+passWord(S.passants),
+    toile:ageWord(tot)+' · '+passWord(S.toile.threads),
+    racine:ageWord(tot)+' · '+passWord(S.passants),
+    manque:ageWord(tot)+' · '+passWord(S.passants)
+  };
+  document.querySelectorAll('.rm-age').forEach(el=>{
+    el.textContent=labels[el.dataset.for]||'';
+  });
+  counterEl.textContent='vous êtes le '+S.passants+'e souffle';
+}
+
+function tick(){
+  if(currentSection>=0&&currentSection<5){
+    const names=['barre','mur','toile','racine','manque'];
+    S[names[currentSection]].lingerMs+=50;
+  }
+  fadeAll();
+  updateAges();
+}
+
+setupCanvases();
+window.addEventListener('resize',()=>{setupCanvases();renderMurStatic();renderSoil();});
+renderMurStatic();
+renderSoil();
+renderBarre();
+renderMur();
+renderToile();
+renderRacine();
+renderManque();
+updateAges();
+save();
+
+setInterval(tick,50);
+setInterval(()=>{renderBarre();renderMur();renderToile();renderRacine();renderManque();save();},4500);
+})();
+</script>
+</body>
+</html>
